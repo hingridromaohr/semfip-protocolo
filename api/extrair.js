@@ -30,11 +30,14 @@ export default async function handler(req, res) {
 
   // Só quem está logado no sistema pode usar a leitura.
   const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  const supabase = createClient(process.env.VITE_SUPABASE_URL, process.env.VITE_SUPABASE_ANON_KEY);
+  const supabase = createClient(
+    (process.env.VITE_SUPABASE_URL || "").trim(),
+    (process.env.VITE_SUPABASE_ANON_KEY || "").trim()
+  );
   const { data: auth, error: authErr } = await supabase.auth.getUser(token);
   if (authErr || !auth?.user) return res.status(401).json({ erro: "Faça login novamente." });
 
-  const chave = process.env.GEMINI_API_KEY;
+  const chave = (process.env.GEMINI_API_KEY || "").trim();
   if (!chave) return res.status(500).json({ erro: "A chave da IA não está configurada na Vercel." });
 
   const imagens = Array.isArray(req.body?.imagens) ? req.body.imagens.slice(0, 4) : [];
