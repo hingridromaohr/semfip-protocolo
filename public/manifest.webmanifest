@@ -1,0 +1,11 @@
+{
+  "name": "Protocolo de Processos · SEMFIP",
+  "short_name": "Protocolo",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#eef2f7",
+  "theme_color": "#1d3765",
+  "icons": [
+    { "src": "/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
