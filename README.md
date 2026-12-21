@@ -6,7 +6,7 @@ Controle de entrada, distribuição e saída de processos da Secretaria Municipa
 - **Processos**: busca por número, nome ou assunto; filtros por responsável e situação; histórico de cada processo; registro de saída.
 - **Pessoas**: quem recebe processos (secretário, servidores) e quantos cada um tem em andamento.
 
-Feito em React + Vite, com Supabase (login, dados e fotos) e uma função na Vercel que lê a foto com o Claude.
+Feito em React + Vite, com Supabase (login, dados e fotos) e uma função na Vercel que lê a foto com o Gemini (Google).
 
 ## Como colocar no ar
 
@@ -19,7 +19,7 @@ Feito em React + Vite, com Supabase (login, dados e fotos) e uma função na Ver
 Cada login só vê os próprios processos e pessoas.
 
 ### 2. Chave da IA (leitura da foto)
-Crie uma chave em [platform.claude.com](https://platform.claude.com) → **API Keys**. Ela fica guardada só na Vercel e nunca aparece no site.
+Crie uma chave gratuita em [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → **Create API key**. Ela fica guardada só na Vercel e nunca aparece no site.
 
 ### 3. Vercel (publicação)
 1. Em [vercel.com](https://vercel.com) → **Add New → Project**, importe este repositório.
@@ -29,7 +29,7 @@ Crie uma chave em [platform.claude.com](https://platform.claude.com) → **API K
 |---|---|
 | `VITE_SUPABASE_URL` | Project URL do Supabase |
 | `VITE_SUPABASE_ANON_KEY` | chave anon public do Supabase |
-| `ANTHROPIC_API_KEY` | chave da IA do passo 2 |
+| `GEMINI_API_KEY` | chave da IA do passo 2 |
 
 3. Clique em **Deploy**. Depois, em **Settings → Domains**, dá para trocar o endereço (ex.: `semfip-protocolo.vercel.app`).
 
