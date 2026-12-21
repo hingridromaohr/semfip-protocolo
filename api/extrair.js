@@ -48,36 +48,60 @@ export default async function handler(req, res) {
   }));
   partes.push({ text: PROMPT });
 
-  try {
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODELO}:generateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: partes }],
-          generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0 },
-        }),
+  const corpoPedido = JSON.stringify({
+    contents: [{ role: "user", parts: partes }],
+    generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0 },
+  });
+
+  // O plano gratuito às vezes fica sobrecarregado (erro 503). Tenta de novo e,
+  // se continuar ocupado, passa para outro modelo gratuito do Gemini.
+  const modelos = [...new Set([MODELO, "gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"])];
+  const inicio = Date.now();
+  let ultimoStatus = 0;
+
+  for (const modelo of modelos) {
+    for (let tentativa = 0; tentativa < 2; tentativa++) {
+      if (Date.now() - inicio > 45000) break;
+      let r, corpo;
+      try {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
+          body: corpoPedido,
+          signal: AbortSignal.timeout(25000),
+        });
+        corpo = await r.json().catch(() => ({}));
+      } catch (e) {
+        console.error("Gemini", modelo, "falha de rede", e?.message);
+        ultimoStatus = 0;
+        continue;
       }
-    );
-    const corpo = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      console.error("Gemini", r.status, JSON.stringify(corpo).slice(0, 500));
-      if (r.status === 429) return res.status(429).json({ erro: "Limite gratuito da IA atingido. Espere um minuto ou preencha à mão." });
-      if (r.status === 400 || r.status === 401 || r.status === 403) {
-        return res.status(500).json({ erro: "A chave da IA não está certa na Vercel." });
+
+      if (r.ok) {
+        const texto = corpo?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+        let dados;
+        try { dados = JSON.parse(texto); } catch { dados = null; }
+        if (!dados) {
+          return res.status(422).json({ erro: "Não consegui ler esta foto. Tente outra mais nítida ou preencha à mão." });
+        }
+        return res.status(200).json(dados);
       }
-      return res.status(502).json({ erro: "A leitura falhou. Tente de novo ou preencha à mão." });
+
+      ultimoStatus = r.status;
+      const detalhe = JSON.stringify(corpo).slice(0, 500);
+      console.error("Gemini", modelo, r.status, detalhe);
+
+      const chaveErrada = r.status === 401 || r.status === 403 || /API_KEY_INVALID|API key not valid/i.test(detalhe);
+      if (chaveErrada) return res.status(500).json({ erro: "A chave da IA não está certa na Vercel." });
+
+      if (r.status === 404 || r.status === 400) break; // modelo indisponível: vai para o próximo
+      if (r.status === 429) break; // limite deste modelo: tenta outro modelo
+      await new Promise((ok) => setTimeout(ok, 1500)); // 500/503: espera um pouco e tenta de novo
     }
-    const texto = corpo?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-    let dados;
-    try { dados = JSON.parse(texto); } catch { dados = null; }
-    if (!dados) {
-      return res.status(422).json({ erro: "Não consegui ler esta foto. Tente outra mais nítida ou preencha à mão." });
-    }
-    return res.status(200).json(dados);
-  } catch (e) {
-    console.error(e);
-    return res.status(502).json({ erro: "A leitura falhou. Tente de novo ou preencha à mão." });
   }
+
+  if (ultimoStatus === 429) {
+    return res.status(429).json({ erro: "Limite gratuito da IA atingido. Espere um minuto ou preencha à mão." });
+  }
+  return res.status(503).json({ erro: "A IA do Google está sobrecarregada agora. Tente de novo em alguns minutos ou preencha à mão." });
 }
