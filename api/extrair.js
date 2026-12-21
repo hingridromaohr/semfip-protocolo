@@ -1,14 +1,14 @@
 // Lê a foto da capa de um processo e devolve os campos para o cadastro.
-// Roda no servidor da Vercel: a chave ANTHROPIC_API_KEY nunca vai para o navegador.
-import Anthropic from "@anthropic-ai/sdk";
-import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
+// Usa o Gemini (Google), que tem uso gratuito com limite.
+// Roda no servidor da Vercel: a chave GEMINI_API_KEY nunca vai para o navegador.
 import { createClient } from "@supabase/supabase-js";
 
 export const config = { maxDuration: 60 };
 
+const MODELO = process.env.GEMINI_MODEL || "gemini-flash-latest";
+
 const SCHEMA = {
   type: "object",
-  additionalProperties: false,
   required: ["numero", "dataEntrada", "interessado", "assunto", "origem", "tipo", "observacoes", "confianca"],
   properties: {
     numero: { type: "string", description: "Número do processo/protocolo exatamente como aparece; vazio se ilegível." },
@@ -34,34 +34,46 @@ export default async function handler(req, res) {
   const { data: auth, error: authErr } = await supabase.auth.getUser(token);
   if (authErr || !auth?.user) return res.status(401).json({ erro: "Faça login novamente." });
 
+  const chave = process.env.GEMINI_API_KEY;
+  if (!chave) return res.status(500).json({ erro: "A chave da IA não está configurada na Vercel." });
+
   const imagens = Array.isArray(req.body?.imagens) ? req.body.imagens.slice(0, 4) : [];
   if (!imagens.length) return res.status(400).json({ erro: "Nenhuma foto enviada." });
 
-  const conteudo = imagens.map((img) => ({
-    type: "image",
-    source: { type: "base64", media_type: img.tipo || "image/jpeg", data: img.dados },
+  const partes = imagens.map((img) => ({
+    inline_data: { mime_type: img.tipo || "image/jpeg", data: img.dados },
   }));
-  conteudo.push({ type: "text", text: PROMPT });
+  partes.push({ text: PROMPT });
 
   try {
-    const client = new Anthropic(); // lê ANTHROPIC_API_KEY das variáveis da Vercel
-    const resposta = await client.messages.parse({
-      model: "claude-opus-5-5",
-      max_tokens: 4000,
-      output_config: { effort: "low", format: jsonSchemaOutputFormat(SCHEMA) },
-      messages: [{ role: "user", content: conteudo }],
-    });
-    if (resposta.stop_reason === "refusal" || !resposta.parsed_output) {
+    const r = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODELO}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: partes }],
+          generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0 },
+        }),
+      }
+    );
+    const corpo = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      console.error("Gemini", r.status, JSON.stringify(corpo).slice(0, 500));
+      if (r.status === 429) return res.status(429).json({ erro: "Limite gratuito da IA atingido. Espere um minuto ou preencha à mão." });
+      if (r.status === 400 || r.status === 401 || r.status === 403) {
+        return res.status(500).json({ erro: "A chave da IA não está certa na Vercel." });
+      }
+      return res.status(502).json({ erro: "A leitura falhou. Tente de novo ou preencha à mão." });
+    }
+    const texto = corpo?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+    let dados;
+    try { dados = JSON.parse(texto); } catch { dados = null; }
+    if (!dados) {
       return res.status(422).json({ erro: "Não consegui ler esta foto. Tente outra mais nítida ou preencha à mão." });
     }
-    return res.status(200).json(resposta.parsed_output);
+    return res.status(200).json(dados);
   } catch (e) {
-    if (e instanceof Anthropic.RateLimitError) {
-      return res.status(429).json({ erro: "Muitas leituras seguidas. Espere um minuto." });
-    }
-    if (e instanceof Anthropic.AuthenticationError) {
-      return res.status(500).json({ erro: "A chave da IA não está configurada na Vercel." });
-    }
     console.error(e);
     return res.status(502).json({ erro: "A leitura falhou. Tente de novo ou preencha à mão." });
   }
