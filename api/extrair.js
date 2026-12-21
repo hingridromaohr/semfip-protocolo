@@ -5,7 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 
 export const config = { maxDuration: 60 };
 
-const MODELO = process.env.GEMINI_MODEL || "gemini-flash-latest";
+const MODELO = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
 const SCHEMA = {
   type: "object",
@@ -48,33 +48,40 @@ export default async function handler(req, res) {
   }));
   partes.push({ text: PROMPT });
 
-  const corpoPedido = JSON.stringify({
-    contents: [{ role: "user", parts: partes }],
-    generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0 },
-  });
+  // Nos modelos 2.5, desliga o "pensamento" para a resposta vir rápida.
+  const corpoPedido = (modelo) =>
+    JSON.stringify({
+      contents: [{ role: "user", parts: partes }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: SCHEMA,
+        temperature: 0,
+        ...(modelo.startsWith("gemini-2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+      },
+    });
 
   // O plano gratuito às vezes fica sobrecarregado (erro 503). Tenta de novo e,
   // se continuar ocupado, passa para outro modelo gratuito do Gemini.
-  const modelos = [...new Set([MODELO, "gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"])];
+  const modelos = [...new Set([MODELO, "gemini-2.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"])];
   const inicio = Date.now();
   let ultimoStatus = 0;
 
   for (const modelo of modelos) {
     for (let tentativa = 0; tentativa < 2; tentativa++) {
-      if (Date.now() - inicio > 45000) break;
+      if (Date.now() - inicio > 47000) break;
       let r, corpo;
       try {
         r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
-          body: corpoPedido,
-          signal: AbortSignal.timeout(25000),
+          body: corpoPedido(modelo),
+          signal: AbortSignal.timeout(Math.max(5000, Math.min(20000, 52000 - (Date.now() - inicio)))),
         });
         corpo = await r.json().catch(() => ({}));
       } catch (e) {
         console.error("Gemini", modelo, "falha de rede", e?.message);
         ultimoStatus = 0;
-        continue;
+        break; // lento ou fora do ar: passa para o próximo modelo
       }
 
       if (r.ok) {
