@@ -3,3 +3,14 @@ dist
 .env
 .env.local
 .vercel
+
+# Equipe de marketing: material pessoal, nunca vai para o GitHub (repositorio publico)
+minhas-fotos/*
+!minhas-fotos/.gitkeep
+meus-videos/*
+!meus-videos/.gitkeep
+posts/
+registro/
+perfil.md
+__pycache__/
+marca/

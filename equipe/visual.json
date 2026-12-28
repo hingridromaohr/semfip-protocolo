@@ -1,0 +1,5 @@
+{
+  "cores": { "marrom": "#5B2D1E", "dourado": "#B8934A", "bege": "#ECE0D4", "branco": "#FFFFFF", "texto": "#33251E" },
+  "assinatura": "",
+  "clima": { "calor": 0.03, "saturacao": 0.92, "contraste": 1.03 }
+}

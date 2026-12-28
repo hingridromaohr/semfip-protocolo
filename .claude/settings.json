@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/minhas-fotos/**)",
+      "Edit(/meus-videos/**)",
+      "Bash(rm *minhas-fotos*)",
+      "Bash(rm *meus-videos*)",
+      "Bash(mv *minhas-fotos*)",
+      "Bash(mv *meus-videos*)"
+    ]
+  }
+}
