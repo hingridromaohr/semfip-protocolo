@@ -13,6 +13,7 @@ Faça **um post** por vez. Se o pedido disser "semana", faça 3 (2 carrosséis e
 Tudo que é pessoal fica guardado na pasta **"Marketing Instagram"** do Google Drive dela, porque este ambiente é temporário e o repositório é público. Use as ferramentas do Google Drive. Nunca apague, mova nem compartilhe nada lá.
 - **No começo:** ache a pasta pelo nome. Traga as versões mais novas de `perfil`, `midias-usadas`, `pexels` e `temas` (vale a do nome com data mais recente), os logotipos para `marca/` e as fotos e cenas que ainda não estão em `minhas-fotos/` e `meus-videos/`. Mantenha os nomes dos arquivos e não substitua os que já existem aqui.
 - **No fim:** crie em `posts` uma pasta com o nome do post e envie o vídeo ou as páginas e a `legenda.txt`. Envie também cópias novas, com data e hora no nome, do perfil e dos arquivos de `registro/` que mudaram.
+- Ao enviar qualquer arquivo, use `disableConversionToGoogleType: true`; sem isso, imagens viram documento de texto.
 - Se o Drive não responder, avise e siga com o que há aqui.
 
 ## Antes
