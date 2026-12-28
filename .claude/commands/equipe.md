@@ -9,7 +9,14 @@ Você coordena a equipe. Chame os subagentes **um de cada vez, em sequência** (
 
 Faça **um post** por vez. Se o pedido disser "semana", faça 3 (2 carrosséis e 1 vídeo) e junte os 3 textos numa única parada para aprovação.
 
+## Drive
+Tudo que é pessoal fica guardado na pasta **"Marketing Instagram"** do Google Drive dela, porque este ambiente é temporário e o repositório é público. Use as ferramentas do Google Drive. Nunca apague, mova nem compartilhe nada lá.
+- **No começo:** ache a pasta pelo nome. Traga as versões mais novas de `perfil`, `midias-usadas`, `pexels` e `temas` (vale a do nome com data mais recente), os logotipos para `marca/` e as fotos e cenas que ainda não estão em `minhas-fotos/` e `meus-videos/`. Mantenha os nomes dos arquivos e não substitua os que já existem aqui.
+- **No fim:** crie em `posts` uma pasta com o nome do post e envie o vídeo ou as páginas e a `legenda.txt`. Envie também cópias novas, com data e hora no nome, do perfil e dos arquivos de `registro/` que mudaram.
+- Se o Drive não responder, avise e siga com o que há aqui.
+
 ## Antes
+0. Faça a parte "No começo" do Drive.
 1. Leia `perfil.md` e `equipe/regras.md`. Se `perfil.md` não existir, faça as perguntas do perfil, uma por vez, antes de seguir.
 2. Crie `posts/AAAA-MM-DD-tema-curto/trabalho/` com a data de hoje. Sem tema, use `posts/AAAA-MM-DD-novo` e renomeie depois da etapa 2. Nunca use uma pasta que já existe.
 
@@ -30,6 +37,7 @@ Faça **um post** por vez. Se o pedido disser "semana", faça 3 (2 carrosséis e
 ## Fim
 11. Anote as imagens: `python3 equipe/ferramentas/midia.py registrar <pasta-do-post> <originais...>`. Para as suas, use o caminho `minhas-fotos/...` ou `meus-videos/...`; para o Pexels, o código `pexels-foto-ID` ou `pexels-video-ID` que está em `registro/pexels.csv`.
 12. Acrescente em `registro/temas.md`: data, tema, área e formato, e os temas que sobraram.
-13. Mostre o vídeo ou as páginas e a legenda. Informe fotos descartadas e créditos do Pexels. Lembre que nada foi publicado: ela aprova e posta.
+13. Faça a parte "No fim" do Drive.
+14. Mostre o vídeo ou as páginas e a legenda. Informe fotos descartadas e créditos do Pexels. Lembre que nada foi publicado: ela aprova e posta.
 
 Quando ela disser que algo ficou artificial, anote na hora em "Não repetir" do `perfil.md`, em uma frase concreta, e corrija.
